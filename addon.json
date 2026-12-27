@@ -1,0 +1,142 @@
+{
+  "name": "Fan speed",
+  "description": "CPU and GPU fan speed, with a chart on hover",
+  "icon": "EC4A",
+  "kind": "draw",
+  "run": [
+    "python",
+    "fans.py"
+  ],
+  "files": [
+    "fans.py",
+    "lang/ru.txt"
+  ],
+  "offers": {
+    "settings": true,
+    "shortcuts": false,
+    "scroll": false,
+    "show": true,
+    "position": true,
+    "lock": true,
+    "hover": true,
+    "click": false,
+    "network": false
+  },
+  "settings": [
+    {
+      "kind": "toggle",
+      "key": "Numbers",
+      "glyph": "E8D2",
+      "name": "Show the numbers",
+      "default": 1
+    },
+    {
+      "kind": "cycle",
+      "key": "Seconds",
+      "glyph": "E823",
+      "name": "Refresh every",
+      "values": [
+        1,
+        2,
+        5
+      ],
+      "suffix": " s",
+      "default": 2
+    },
+    {
+      "kind": "cycle",
+      "key": "MaxRpm",
+      "glyph": "EC4A",
+      "name": "Ring full at",
+      "values": [
+        1500,
+        2000,
+        2500,
+        3000,
+        4000,
+        5000
+      ],
+      "suffix": " rpm",
+      "default": 3000
+    },
+    {
+      "kind": "toggle",
+      "key": "Colours",
+      "glyph": "E790",
+      "name": "Colour warnings",
+      "default": 1
+    },
+    {
+      "kind": "cycle",
+      "key": "Yellow",
+      "glyph": "E7BA",
+      "name": "Yellow from",
+      "values": [
+        50,
+        60,
+        70,
+        75,
+        80
+      ],
+      "suffix": "%",
+      "default": 75
+    },
+    {
+      "kind": "cycle",
+      "key": "Red",
+      "glyph": "E783",
+      "name": "Red from",
+      "values": [
+        85,
+        90,
+        95,
+        100
+      ],
+      "suffix": "%",
+      "default": 90
+    },
+    {
+      "kind": "choose",
+      "key": "CpuFan",
+      "glyph": "EEA1",
+      "name": "CPU fan sensor",
+      "auto": "Automatic",
+      "default": ""
+    },
+    {
+      "kind": "cycle",
+      "key": "Minutes",
+      "glyph": "E9D2",
+      "name": "Chart length",
+      "values": [
+        1,
+        5,
+        15
+      ],
+      "suffix": " min",
+      "default": 5
+    },
+    {
+      "kind": "toggle",
+      "key": "Stall",
+      "glyph": "E7BA",
+      "name": "Alert when a CPU or case fan stops",
+      "default": 1
+    }
+  ],
+  "widgets": [
+    {
+      "key": "cpu",
+      "name": "CPU fan",
+      "glyph": "EEA1",
+      "card": "fan"
+    },
+    {
+      "key": "gpu",
+      "name": "GPU fan",
+      "glyph": "E7F4",
+      "card": "fan"
+    }
+  ],
+  "note": "Needs Libre Hardware Monitor run as administrator: Options, Remote Web Server, Run."
+}
