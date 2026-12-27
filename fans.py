@@ -407,7 +407,11 @@ def card(key, scale, colours, title):
         return "—" if v is None else f"{v} {tr(unit)}"
 
     values = [v for _, v in past]
-    picture.text(title or tr(NAMES[key]), pad, px(10), px(13), text, 600)
+    mark = icon(px(18), key)                       # значок слева от названия
+    for y in range(mark.h):
+        for x in range(mark.w):
+            picture.dot(pad + x, px(10) + y, text, mark.px[(y * mark.w + x) * 4 + 3])
+    picture.text(title or tr(NAMES[key]), pad + px(24), px(10), px(13), text, 600)
     warning = level(value, unit)
     if warning:                                    # цвет предупреждения для числа и графика
         accent = YELLOW if warning == 1 else RED
