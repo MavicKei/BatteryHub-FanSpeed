@@ -473,8 +473,17 @@ def card_at(x, y):
     return board or bracket or pins
 
 
+def fan_at(x, y):
+    """Значок вентилятора: втулка и четыре изогнутые лопасти."""
+    r = math.hypot(x, y)
+    if r < 0.24:
+        return True
+    turn = (math.atan2(y, x) / math.tau * 4 - r * 0.7) % 1
+    return 0.36 < r < 1 and turn < 0.58
+
+
 def icon(size, key):
-    """Чип для ЦП, видеокарта для ГП. У значка важна только прозрачность."""
+    """Чип для ЦП, видеокарта для ГП, в углу вентилятор. Важна только прозрачность."""
     picture = Canvas(size, size)
     shape = chip_at if key == "cpu" else card_at
     for y in range(size):
@@ -484,7 +493,11 @@ def icon(size, key):
                 for sy in range(4):
                     dx = (x + (sx + 0.5) / 4) / size * 2 - 1
                     dy = (y + (sy + 0.5) / 4) / size * 2 - 1
-                    inside += shape(dx, dy)
+                    fx, fy = (dx - 0.46) / 0.54, (dy - 0.46) / 0.54
+                    if math.hypot(fx, fy) < 1.2:      # вентилятор и просвет вокруг него
+                        inside += fan_at(fx, fy)
+                    else:                             # основной значок сдвинут в другой угол
+                        inside += shape((dx + 0.14) / 0.86, (dy + 0.14) / 0.86)
             picture.dot(x, y, (255, 255, 255), inside * 255 // 16)
     return picture
 
