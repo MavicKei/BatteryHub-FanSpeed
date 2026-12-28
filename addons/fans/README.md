@@ -10,5 +10,6 @@ Checked: builds for `x86_64-pc-windows-gnu`; the parsing, fan choice, stop alert
 bounds are tested on Linux with stand-in fonts. Not yet checked: loading into BatteryHub, how it looks on Windows,
 the MSVC and ARM64 builds.
 
-Missing: translations other than `en` and `ru` (the official add-ons have 23 languages).
-Written with the help of Claude
+Translations: all 23 languages of BatteryHub, machine-made (Claude) and not checked by native speakers.
+
+Written with the help of Claude.
