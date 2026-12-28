@@ -11,3 +11,4 @@ bounds are tested on Linux with stand-in fonts. Not yet checked: loading into Ba
 the MSVC and ARM64 builds.
 
 Missing: translations other than `en` and `ru` (the official add-ons have 23 languages).
+Written with the help of Claude
