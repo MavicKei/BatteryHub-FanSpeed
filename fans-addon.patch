@@ -1,0 +1,283 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 0898f15..61563d7 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -34,7 +34,7 @@ jobs:
+       - name: Tests of the official add-ons
+         shell: pwsh
+         run: |
+-          foreach ($addon in 'components', 'microphone', 'music', 'ping') {
++          foreach ($addon in 'components', 'microphone', 'music', 'ping', 'fans') {
+             cargo test --release --locked --manifest-path "addons/$addon/Cargo.toml" --target-dir target/addons
+             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           }
+diff --git a/build-release.ps1 b/build-release.ps1
+index 992cc4e..cd26d6b 100644
+--- a/build-release.ps1
++++ b/build-release.ps1
+@@ -35,7 +35,7 @@ $setups = @{}
+ # The official add-ons (addons\) are built first: BatteryHub is built knowing their checksums, so an
+ # add-on installed from a file can be checked to be the real one.
+ $arch = @{ 'x86_64-pc-windows-msvc' = 'x64'; 'aarch64-pc-windows-msvc' = 'aarch64' }
+-$addons = @{ music = 'Music'; microphone = 'Microphone'; components = 'Components'; ping = 'Ping' }
++$addons = @{ music = 'Music'; microphone = 'Microphone'; components = 'Components'; ping = 'Ping'; fans = 'Fans' }
+ # The add-ons of the earlier versions: this BatteryHub still takes them, with a warning.
+ $now = 'v' + ((Get-Content VERSION -Raw).Trim() -replace '\.0$', '')
+ $env:BH_ADDON_OLDER = (Get-ChildItem addons\dist -Directory -ErrorAction SilentlyContinue | Where-Object Name -ne $now | Sort-Object { [version]$_.Name.TrimStart('v') } | ForEach-Object {
+diff --git a/lang/bn.txt b/lang/bn.txt
+index 4c1d227..bfe9013 100644
+--- a/lang/bn.txt
++++ b/lang/bn.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = ব্যাটারির ইতিহাস 
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: ব্যাটারির ইতিহাস আরও বেশি সময় রাখবেন?\n\nএখন থেকে রাখা হবে: {time}। সব সংগ্রহ হলে ডেটার ফাইল সর্বোচ্চ প্রায় {size} MB বড় হতে পারে।
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: ব্যাটারির ইতিহাস কম সময় রাখবেন?\n\nএখন থেকে রাখা হবে: {time}। এই ডিভাইসের আরও পুরনো সব ডেটা মুছে ফেলা হবে।
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: পুরনো ডেটা এখনই মুছে যাবে এবং ফেরানো যাবে না। শুধু এটুকু থাকবে: {time}।\n\nমুছবেন?
++Fan speed = ফ্যানের গতি
++CPU and GPU fan speed, with a chart on hover = CPU ও GPU ফ্যানের গতি, মাউস রাখলে চার্ট
+diff --git a/lang/cs.txt b/lang/cs.txt
+index d2650e8..292eeb6 100644
+--- a/lang/cs.txt
++++ b/lang/cs.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = Uchovávat historii baterie po dobu
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: uchovávat historii baterie déle?\n\nOd teď se uchovává: {time}. Až se vše nasbírá, může být soubor s daty větší až asi o {size} MB.
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: uchovávat historii baterie kratší dobu?\n\nOd teď se uchovává: {time}. Všechna starší data tohoto zařízení budou smazána.
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: starší data se teď smažou a nelze je obnovit. Zůstane jen: {time}.\n\nSmazat je?
++Fan speed = Rychlost ventilátorů
++CPU and GPU fan speed, with a chart on hover = Rychlost ventilátorů CPU a GPU s grafem po najetí myší
+diff --git a/lang/de.txt b/lang/de.txt
+index e002fdb..7259d95 100644
+--- a/lang/de.txt
++++ b/lang/de.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = Akkuverlauf aufbewahren für
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: Akkuverlauf länger aufbewahren?\n\nAb jetzt aufbewahrt: {time}. Ist alles gesammelt, kann die Datei mit den Daten um bis zu etwa {size} MB größer sein.
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: Akkuverlauf kürzer aufbewahren?\n\nAb jetzt aufbewahrt: {time}. Alle älteren Daten dieses Geräts werden gelöscht.
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: Die älteren Daten werden jetzt gelöscht und lassen sich nicht wiederherstellen. Nur das bleibt: {time}.\n\nLöschen?
++Fan speed = Lüfterdrehzahl
++CPU and GPU fan speed, with a chart on hover = Drehzahl der CPU- und GPU-Lüfter, mit Diagramm beim Überfahren
+diff --git a/lang/en.txt b/lang/en.txt
+index 12fcc0e..5089a1b 100644
+--- a/lang/en.txt
++++ b/lang/en.txt
+@@ -963,3 +963,5 @@ Keep the battery history for = Keep the battery history for
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger.
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted.
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it?
++Fan speed = Fan speed
++CPU and GPU fan speed, with a chart on hover = CPU and GPU fan speed, with a chart on hover
+diff --git a/lang/es.txt b/lang/es.txt
+index ea4fb9f..008bf23 100644
+--- a/lang/es.txt
++++ b/lang/es.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = Conservar el historial de batería durante
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: ¿conservar el historial de batería más tiempo?\n\nSe conserva a partir de ahora: {time}. Cuando se haya reunido todo, el archivo de datos puede ocupar hasta unos {size} MB más.
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: ¿conservar el historial de batería menos tiempo?\n\nSe conserva a partir de ahora: {time}. Todos los datos más antiguos de este dispositivo se eliminarán.
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: los datos más antiguos se eliminan ahora y no se pueden recuperar. Solo queda esto: {time}.\n\n¿Eliminarlos?
++Fan speed = Velocidad de ventiladores
++CPU and GPU fan speed, with a chart on hover = Velocidad de los ventiladores de CPU y GPU, con gráfico al pasar el cursor
+diff --git a/lang/fr.txt b/lang/fr.txt
+index 7be249d..7e4044a 100644
+--- a/lang/fr.txt
++++ b/lang/fr.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = Conserver l'historique de batterie pendant
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name} : conserver l'historique de batterie plus longtemps ?\n\nConservé désormais : {time}. Une fois tout collecté, le fichier de données peut occuper jusqu'à environ {size} Mo de plus.
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name} : conserver l'historique de batterie moins longtemps ?\n\nConservé désormais : {time}. Toutes les données plus anciennes de cet appareil seront supprimées.
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name} : les données plus anciennes sont supprimées maintenant et ne pourront pas être récupérées. Il ne reste que : {time}.\n\nLes supprimer ?
++Fan speed = Vitesse des ventilateurs
++CPU and GPU fan speed, with a chart on hover = Vitesse des ventilateurs CPU et GPU, avec un graphique au survol
+diff --git a/lang/hu.txt b/lang/hu.txt
+index eafe4e0..ad35e95 100644
+--- a/lang/hu.txt
++++ b/lang/hu.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = Akkumulátor-előzmények megőrzése
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: tovább őrzi az akkumulátor előzményeit?\n\nMegőrzés mostantól: {time}. Ha minden összegyűlt, az adatfájl legfeljebb kb. {size} MB-tal lehet nagyobb.
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: rövidebb ideig őrzi az akkumulátor előzményeit?\n\nMegőrzés mostantól: {time}. Az eszköz minden régebbi adata törlődik.
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: a régebbi adatok most törlődnek, és nem állíthatók vissza. Csak ez marad: {time}.\n\nTörli őket?
++Fan speed = Ventilátorsebesség
++CPU and GPU fan speed, with a chart on hover = A CPU- és GPU-ventilátor sebessége, grafikonnal rámutatáskor
+diff --git a/lang/id.txt b/lang/id.txt
+index 53cadb8..ce9a34b 100644
+--- a/lang/id.txt
++++ b/lang/id.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = Simpan riwayat baterai selama
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: simpan riwayat baterai lebih lama?\n\nDisimpan mulai sekarang: {time}. Setelah semuanya terkumpul, berkas data bisa lebih besar hingga sekitar {size} MB.
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: simpan riwayat baterai lebih singkat?\n\nDisimpan mulai sekarang: {time}. Semua data perangkat ini yang lebih lama akan dihapus.
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: data yang lebih lama dihapus sekarang dan tidak dapat dikembalikan. Yang tersisa hanya: {time}.\n\nHapus?
++Fan speed = Kecepatan kipas
++CPU and GPU fan speed, with a chart on hover = Kecepatan kipas CPU dan GPU, dengan grafik saat kursor diarahkan
+diff --git a/lang/it.txt b/lang/it.txt
+index 3fa3aca..167946e 100644
+--- a/lang/it.txt
++++ b/lang/it.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = Conserva la cronologia della batteria per
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: conservare più a lungo la cronologia della batteria?\n\nConservata da ora: {time}. Una volta raccolto tutto, il file dei dati può essere più grande di circa {size} MB al massimo.
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: conservare per meno tempo la cronologia della batteria?\n\nConservata da ora: {time}. Tutti i dati più vecchi di questo dispositivo verranno eliminati.
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: i dati più vecchi vengono eliminati ora e non si possono recuperare. Resta solo: {time}.\n\nEliminarli?
++Fan speed = Velocità ventole
++CPU and GPU fan speed, with a chart on hover = Velocità delle ventole CPU e GPU, con grafico al passaggio del mouse
+diff --git a/lang/ja.txt b/lang/ja.txt
+index a2c413d..47da8da 100644
+--- a/lang/ja.txt
++++ b/lang/ja.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = バッテリー履歴の保存期間
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: バッテリー履歴をより長く保存しますか？\n\n今後の保存期間: {time}。すべて集まると、データファイルは最大で約 {size} MB 大きくなることがあります。
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: バッテリー履歴の保存期間を短くしますか？\n\n今後の保存期間: {time}。このデバイスのそれより古いデータはすべて削除されます。
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: 古いデータは今すぐ削除され、元に戻せません。残るのはこの期間だけです: {time}。\n\n削除しますか？
++Fan speed = ファン回転数
++CPU and GPU fan speed, with a chart on hover = CPUとGPUのファン回転数、マウスオーバーでグラフ表示
+diff --git a/lang/ko.txt b/lang/ko.txt
+index 6668451..b5099f2 100644
+--- a/lang/ko.txt
++++ b/lang/ko.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = 배터리 기록 보관 기간
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: 배터리 기록을 더 오래 보관할까요?\n\n이제부터 보관 기간: {time}. 모두 모이면 데이터 파일이 최대 약 {size} MB 더 커질 수 있습니다.
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: 배터리 기록을 더 짧게 보관할까요?\n\n이제부터 보관 기간: {time}. 이 장치의 더 오래된 데이터는 모두 삭제됩니다.
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: 더 오래된 데이터가 지금 삭제되며 되돌릴 수 없습니다. 남는 기간: {time}.\n\n삭제할까요?
++Fan speed = 팬 속도
++CPU and GPU fan speed, with a chart on hover = CPU와 GPU 팬 속도, 마우스를 올리면 그래프 표시
+diff --git a/lang/nl.txt b/lang/nl.txt
+index 85b16fb..d3c89a3 100644
+--- a/lang/nl.txt
++++ b/lang/nl.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = Batterijgeschiedenis bewaren voor
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: batterijgeschiedenis langer bewaren?\n\nVanaf nu bewaard: {time}. Als alles verzameld is, kan het gegevensbestand tot ongeveer {size} MB groter zijn.
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: batterijgeschiedenis korter bewaren?\n\nVanaf nu bewaard: {time}. Alle oudere gegevens van dit apparaat worden verwijderd.
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: de oudere gegevens worden nu verwijderd en zijn niet terug te halen. Alleen dit blijft: {time}.\n\nVerwijderen?
++Fan speed = Ventilatorsnelheid
++CPU and GPU fan speed, with a chart on hover = Snelheid van CPU- en GPU-ventilator, met grafiek bij aanwijzen
+diff --git a/lang/pl.txt b/lang/pl.txt
+index 6911bc0..066c1ea 100644
+--- a/lang/pl.txt
++++ b/lang/pl.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = Przechowuj historię baterii przez
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: przechowywać historię baterii dłużej?\n\nOd teraz przechowywane: {time}. Gdy zbierze się całość, plik z danymi może być większy o maksymalnie około {size} MB.
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: przechowywać historię baterii krócej?\n\nOd teraz przechowywane: {time}. Wszystkie starsze dane tego urządzenia zostaną usunięte.
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: starsze dane zostaną teraz usunięte i nie da się ich przywrócić. Zostanie tylko: {time}.\n\nUsunąć je?
++Fan speed = Prędkość wentylatorów
++CPU and GPU fan speed, with a chart on hover = Prędkość wentylatorów CPU i GPU, z wykresem po najechaniu
+diff --git a/lang/pt-BR.txt b/lang/pt-BR.txt
+index 174a318..93540c9 100644
+--- a/lang/pt-BR.txt
++++ b/lang/pt-BR.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = Manter o histórico da bateria por
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: manter o histórico da bateria por mais tempo?\n\nMantido a partir de agora: {time}. Quando tudo estiver coletado, o arquivo de dados pode ficar até cerca de {size} MB maior.
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: manter o histórico da bateria por menos tempo?\n\nMantido a partir de agora: {time}. Todos os dados mais antigos deste dispositivo serão excluídos.
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: os dados mais antigos são excluídos agora e não podem ser recuperados. Fica apenas: {time}.\n\nExcluir?
++Fan speed = Velocidade das ventoinhas
++CPU and GPU fan speed, with a chart on hover = Velocidade das ventoinhas da CPU e GPU, com gráfico ao passar o mouse
+diff --git a/lang/ro.txt b/lang/ro.txt
+index e9256d1..3793df7 100644
+--- a/lang/ro.txt
++++ b/lang/ro.txt
+@@ -966,3 +966,5 @@ Keep the battery history for = Păstrează istoricul bateriei timp de
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: păstrezi istoricul bateriei mai mult timp?\n\nPăstrat de acum: {time}. Când se adună tot, fișierul cu date poate fi mai mare cu până la circa {size} MB.
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: păstrezi istoricul bateriei mai puțin timp?\n\nPăstrat de acum: {time}. Toate datele mai vechi ale acestui dispozitiv vor fi șterse.
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: datele mai vechi se șterg acum și nu mai pot fi recuperate. Rămâne doar: {time}.\n\nLe ștergi?
++Fan speed = Viteza ventilatoarelor
++CPU and GPU fan speed, with a chart on hover = Viteza ventilatoarelor CPU și GPU, cu grafic la trecerea cu mouse-ul
+diff --git a/lang/ru.txt b/lang/ru.txt
+index bc826ed..ed31a8f 100644
+--- a/lang/ru.txt
++++ b/lang/ru.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = Хранить историю батареи
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: хранить историю батареи дольше?\n\nТеперь хранится: {time}. Когда всё накопится, файл с данными может стать больше примерно на {size} МБ, не более.
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: хранить историю батареи меньше?\n\nТеперь хранится: {time}. Все более старые данные этого устройства будут удалены.
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: более старые данные удаляются сейчас, вернуть их нельзя. Останется только: {time}.\n\nУдалить?
++Fan speed = Скорость кулеров
++CPU and GPU fan speed, with a chart on hover = Скорость кулеров ЦП и ГП с графиком при наведении
+diff --git a/lang/sv.txt b/lang/sv.txt
+index 2c1cf35..7e16d79 100644
+--- a/lang/sv.txt
++++ b/lang/sv.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = Behåll batterihistoriken i
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: behålla batterihistoriken längre?\n\nBehålls från och med nu: {time}. När allt är insamlat kan datafilen vara upp till cirka {size} MB större.
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: behålla batterihistoriken kortare tid?\n\nBehålls från och med nu: {time}. Alla äldre data för den här enheten raderas.
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: äldre data raderas nu och kan inte återställas. Bara detta blir kvar: {time}.\n\nRadera?
++Fan speed = Fläkthastighet
++CPU and GPU fan speed, with a chart on hover = Hastighet för CPU- och GPU-fläkten, med diagram vid hovring
+diff --git a/lang/th.txt b/lang/th.txt
+index f78ab22..959fae5 100644
+--- a/lang/th.txt
++++ b/lang/th.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = เก็บประวัติแบตเต
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: เก็บประวัติแบตเตอรี่ให้นานขึ้นหรือไม่\n\nตั้งแต่นี้เก็บไว้: {time} เมื่อเก็บครบแล้ว ไฟล์ข้อมูลอาจใหญ่ขึ้นได้ถึงประมาณ {size} MB
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: เก็บประวัติแบตเตอรี่ให้สั้นลงหรือไม่\n\nตั้งแต่นี้เก็บไว้: {time} ข้อมูลที่เก่ากว่านั้นของอุปกรณ์นี้จะถูกลบทั้งหมด
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: ข้อมูลที่เก่ากว่าจะถูกลบตอนนี้และกู้คืนไม่ได้ เหลือเพียง: {time}\n\nลบหรือไม่
++Fan speed = ความเร็วพัดลม
++CPU and GPU fan speed, with a chart on hover = ความเร็วพัดลม CPU และ GPU พร้อมกราฟเมื่อชี้
+diff --git a/lang/tr.txt b/lang/tr.txt
+index a2ae8e4..20533f0 100644
+--- a/lang/tr.txt
++++ b/lang/tr.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = Pil geçmişini saklama süresi
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: pil geçmişi daha uzun saklansın mı?\n\nBundan sonra saklanan süre: {time}. Tamamı toplandığında veri dosyası en fazla yaklaşık {size} MB daha büyük olabilir.
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: pil geçmişi daha kısa saklansın mı?\n\nBundan sonra saklanan süre: {time}. Bu cihazın daha eski tüm verileri silinecek.
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: eski veriler şimdi silinir ve geri getirilemez. Yalnızca şu kalır: {time}.\n\nSilinsin mi?
++Fan speed = Fan hızı
++CPU and GPU fan speed, with a chart on hover = CPU ve GPU fan hızı, üzerine gelince grafikle
+diff --git a/lang/uk.txt b/lang/uk.txt
+index 2850e80..a22bd4a 100644
+--- a/lang/uk.txt
++++ b/lang/uk.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = Зберігати історію батареї
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: зберігати історію батареї довше?\n\nВідтепер зберігається: {time}. Коли все накопичиться, файл із даними може стати більшим щонайбільше приблизно на {size} МБ.
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: зберігати історію батареї менше?\n\nВідтепер зберігається: {time}. Усі старіші дані цього пристрою буде видалено.
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: старіші дані видаляються зараз, повернути їх не можна. Залишиться лише: {time}.\n\nВидалити?
++Fan speed = Швидкість кулерів
++CPU and GPU fan speed, with a chart on hover = Швидкість кулерів ЦП і ГП з графіком при наведенні
+diff --git a/lang/vi.txt b/lang/vi.txt
+index 1891012..af3bdc3 100644
+--- a/lang/vi.txt
++++ b/lang/vi.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = Giữ lịch sử pin trong
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}: giữ lịch sử pin lâu hơn?\n\nTừ giờ được giữ: {time}. Khi đã thu thập đủ, tệp dữ liệu có thể lớn thêm tối đa khoảng {size} MB.
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}: giữ lịch sử pin ngắn hơn?\n\nTừ giờ được giữ: {time}. Mọi dữ liệu cũ hơn của thiết bị này sẽ bị xóa.
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}: dữ liệu cũ hơn bị xóa ngay bây giờ và không thể khôi phục. Chỉ còn lại: {time}.\n\nXóa?
++Fan speed = Tốc độ quạt
++CPU and GPU fan speed, with a chart on hover = Tốc độ quạt CPU và GPU, có biểu đồ khi di chuột
+diff --git a/lang/zh-CN.txt b/lang/zh-CN.txt
+index 6310901..50d670d 100644
+--- a/lang/zh-CN.txt
++++ b/lang/zh-CN.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = 电池历史保留时间
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}：要更长时间保留电池历史吗？\n\n今后保留：{time}。全部收集后，数据文件最多可能增大约 {size} MB。
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}：要缩短电池历史的保留时间吗？\n\n今后保留：{time}。此设备更早的数据将全部删除。
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}：更早的数据将立即删除，且无法恢复。只保留：{time}。\n\n要删除吗？
++Fan speed = 风扇转速
++CPU and GPU fan speed, with a chart on hover = CPU 和 GPU 风扇转速，悬停时显示图表
+diff --git a/lang/zh-TW.txt b/lang/zh-TW.txt
+index 4cfe46a..3fc627d 100644
+--- a/lang/zh-TW.txt
++++ b/lang/zh-TW.txt
+@@ -962,3 +962,5 @@ Keep the battery history for = 電池記錄保留時間
+ {name}: keep the battery history for longer?\n\nKept from now on: {time}. Once all of that is collected, the file with the data can be up to about {size} MB larger. = {name}：要更長時間保留電池記錄嗎？\n\n今後保留：{time}。全部收集後，資料檔案最多可能增大約 {size} MB。
+ {name}: keep the battery history for a shorter time?\n\nKept from now on: {time}. All older data of this device will be deleted. = {name}：要縮短電池記錄的保留時間嗎？\n\n今後保留：{time}。此裝置更早的資料將全部刪除。
+ {name}: the older data is deleted now and cannot be brought back. Only this stays: {time}.\n\nDelete it? = {name}：更早的資料將立即刪除，且無法復原。只保留：{time}。\n\n要刪除嗎？
++Fan speed = 風扇轉速
++CPU and GPU fan speed, with a chart on hover = CPU 與 GPU 風扇轉速，游標停留時顯示圖表
+diff --git a/src/addons.rs b/src/addons.rs
+index 47b1f38..3126279 100644
+--- a/src/addons.rs
++++ b/src/addons.rs
+@@ -25,11 +25,12 @@ pub struct Official {
+     was: &'static [&'static str],
+ }
+ 
+-pub const OFFICIAL: [Official; 4] = [
++pub const OFFICIAL: [Official; 5] = [
+     Official { id: "components", name: n_("Components"), description: n_("CPU, GPU, RAM, temperatures and network speed on the taskbar"), glyph: "\u{E950}", file: "Components", built_with: option_env!("BH_ADDON_SHA_COMPONENTS"), by: None, was: &["SystemStats", "CpuTemperature", "GpuTemperature", "NetworkSpeed"] },
+     Official { id: "music", name: n_("Music"), description: n_("What is playing, with the player's buttons"), glyph: "\u{E8D6}", file: "Music", built_with: option_env!("BH_ADDON_SHA_MUSIC"), by: None, was: &["MusicWidget"] },
+     Official { id: "microphone", name: n_("Microphone"), description: n_("Your microphone on the taskbar: a click mutes and unmutes it"), glyph: "\u{E720}", file: "Microphone", built_with: option_env!("BH_ADDON_SHA_MICROPHONE"), by: None, was: &[] },
+     Official { id: "ping", name: n_("Ping"), description: n_("Ping of your servers, with a bar for every answer"), glyph: "\u{E9D9}", file: "Ping", built_with: option_env!("BH_ADDON_SHA_PING"), by: Some(("KimberlyWay", "https://github.com/KimberlyWay")), was: &[] },
++    Official { id: "fans", name: n_("Fan speed"), description: n_("CPU and GPU fan speed, with a chart on hover"), glyph: "\u{EC4A}", file: "Fans", built_with: option_env!("BH_ADDON_SHA_FANS"), by: Some(("MavicKei", "https://github.com/MavicKei")), was: &[] },
+ ];
+ 
+ fn official(id: &str) -> Option<&'static Official> {
+@@ -741,7 +742,7 @@ mod tests {
+ 
+     #[test]
+     fn official_add_ons_say_who_they_are() {
+-        for (o, src) in OFFICIAL.iter().zip([include_str!("../addons/components/src/lib.rs"), include_str!("../addons/music/src/widget.rs"), include_str!("../addons/microphone/src/lib.rs"), include_str!("../addons/ping/src/lib.rs")]) {
++        for (o, src) in OFFICIAL.iter().zip([include_str!("../addons/components/src/lib.rs"), include_str!("../addons/music/src/widget.rs"), include_str!("../addons/microphone/src/lib.rs"), include_str!("../addons/ping/src/lib.rs"), include_str!("../addons/fans/src/lib.rs")]) {
+             let says = format!("\"name\":\"{}\",\"description\":\"{}\",\"icon\":\"{:X}\"", o.name, o.description, o.glyph.chars().next().unwrap() as u32);
+             assert!(src.contains(&says), "{says}");
+         }
