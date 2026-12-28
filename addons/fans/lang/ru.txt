@@ -1,4 +1,3 @@
-# Русский: English text = перевод
 Fan speed = Скорость кулеров
 CPU and GPU fan speed, with a chart on hover = Скорость кулеров ЦП и ГП с графиком при наведении
 Refresh every = Обновлять каждые
@@ -21,7 +20,7 @@ Red from = Красный от
 CPU fan sensor = Датчик кулера ЦП
 Automatic = Автоматически
 Chart length = Длина графика
- min =  мин
+min = мин
 Alert when a CPU or case fan stops = Сигнал, если встал кулер ЦП или корпуса
 Stopped = Остановился
 Show the numbers = Показывать числа

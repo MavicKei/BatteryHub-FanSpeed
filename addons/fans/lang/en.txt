@@ -1,4 +1,3 @@
-# English: the keys themselves
 Fan speed = Fan speed
 CPU and GPU fan speed, with a chart on hover = CPU and GPU fan speed, with a chart on hover
 Refresh every = Refresh every
@@ -21,7 +20,7 @@ Red from = Red from
 CPU fan sensor = CPU fan sensor
 Automatic = Automatic
 Chart length = Chart length
- min =  min
+min = min
 Alert when a CPU or case fan stops = Alert when a CPU or case fan stops
 Stopped = Stopped
 Show the numbers = Show the numbers
