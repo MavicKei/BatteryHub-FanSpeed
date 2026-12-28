@@ -125,8 +125,8 @@ fn measure(choice: &mut Choice, nvidia: &mut Instant, offered: &mut String) {
 pub unsafe extern "C" fn bh_addon_run(folder: *const u16, len: usize, ctx: *mut c_void, poll: shared::Poll, emit: shared::Emit) {
     shared::init(&unsafe { shared::folder(folder, len) }, &[]);
     let host = Host { ctx, poll, emit };
-    shared::watch_panics("fan-speed");
-    shared::log("fan-speed", "started");
+    shared::watch_panics("fans");
+    shared::log("fans", "started");
     let (mut choice, mut offered, mut said) = (Choice::default(), String::new(), String::new());
     let started = Instant::now();
     let (mut due, mut nvidia) = (started, started);
