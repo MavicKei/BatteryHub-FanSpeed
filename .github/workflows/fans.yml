@@ -1,0 +1,44 @@
+# Builds BatteryHub with the Fan speed add-on on Windows, to try it out.
+name: Fan speed
+
+on: [push, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          path: ours
+      - uses: actions/checkout@v4
+        with:
+          repository: ferloom/Wireless-Device-Battery-Monitor
+          ref: 8b2e98c131a353c89534775769f9c23d821d866a
+          path: bh
+      - run: rustup update stable && rustup default stable
+      - name: Put the add-on into BatteryHub
+        run: |
+          Copy-Item -Recurse ours/addons/fans bh/addons/fans
+          git -C bh apply --ignore-whitespace ../ours/fans-addon.patch
+      - name: Test and build the add-on, then BatteryHub
+        working-directory: bh
+        run: |
+          cargo test --release --manifest-path addons/fans/Cargo.toml --target-dir target/addons
+          if ($LASTEXITCODE) { exit 1 }
+          cargo build --release --manifest-path addons/fans/Cargo.toml --target-dir target/addons
+          if ($LASTEXITCODE) { exit 1 }
+          $dll = "target/addons/release/batteryhub_addon_fans.dll"
+          $env:BH_ADDON_SHA_FANS = (Get-FileHash $dll -Algorithm SHA256).Hash.ToLower()
+          cargo build --release --locked --bin batteryhub-taskbar
+          if ($LASTEXITCODE) { exit 1 }
+          New-Item -ItemType Directory out
+          Copy-Item target/release/batteryhub-taskbar.exe out/
+          Copy-Item $dll out/BatteryHub-Fans-Addon-x64.dll
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BatteryHub-with-Fan-speed
+          path: bh/out
