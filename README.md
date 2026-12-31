@@ -20,7 +20,7 @@
 - **График при наведении.** Текущее значение, среднее и максимум за 1, 5 или 15 минут.
 - **Цветные предупреждения.** Жёлтый в карточке, красный в карточке и на панели.
 - **Сигнал об остановке.** Если кулер процессора или корпуса крутился и встал, значок мигает с "!".
-- **Два языка:** русский и английский.
+- **23 языка** BatteryHub. Переводы, кроме русского и английского, машинные.
 
 ![Карточка в трёх состояниях](images/cards.png)
 
@@ -69,7 +69,26 @@ https://github.com/MavicKei/BatteryHub-FanSpeed
 
 ## English
 
-CPU and GPU fan speed on the taskbar for BatteryHub, with a hover chart, colour warnings and a stopped-fan alert. Needs Python 3 and Libre Hardware Monitor (run as administrator, Remote Web Server on).
+CPU and GPU fan speed on the taskbar for [BatteryHub](https://github.com/ferloom/Wireless-Device-Battery-Monitor), with a hover chart, colour warnings and a stopped-fan alert. It reads sensors on your PC and sends nothing to the internet. It speaks BatteryHub's 23 languages; all but English and Russian are machine translations.
+
+### Install
+
+1. Install BatteryHub with add-on support, and [Python 3](https://www.python.org/downloads/) (keep "Add python.exe to PATH" checked).
+2. Start [Libre Hardware Monitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases) **as administrator** and turn on **Options → Remote Web Server → Run**.
+3. In BatteryHub open **Add-ons → Unofficial**, paste the link and press **Add link**:
+
+```
+https://github.com/MavicKei/BatteryHub-FanSpeed
+```
+
+### Troubleshooting
+
+- **A dash instead of a number.** Check that Libre Hardware Monitor runs and that `http://localhost:8085` opens. After starting it, wait up to half a minute.
+- **The graphics card shows percent only.** That comes from `nvidia-smi`; turns per minute need Libre Hardware Monitor.
+- **The graphics card shows 0.** Many cards stop their fans until they warm up.
+- **False stop alerts.** Some PCs stop case fans on purpose: turn the alert off.
+- **Wrong CPU fan.** Choose it in the setting "CPU fan sensor".
+- **The add-on does not start.** Check that `python --version` works in a new command prompt. The log is in `%LOCALAPPDATA%\BatteryHub\Addons\.logs`.
 
 ## Лицензия
 

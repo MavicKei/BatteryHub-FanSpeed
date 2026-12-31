@@ -77,6 +77,20 @@ def walk(node):
         yield from walk(child)
 
 
+RETRY = 30                          # секунд не запускать программу после неудачи
+later = {}                          # что не получилось -> когда пробовать снова
+
+
+def seldom(name, ask):
+    """PowerShell и nvidia-smi дорогие: после пустого ответа ждём, а не запускаем каждый раз."""
+    if time.monotonic() < later.get(name, 0):
+        return None
+    found = ask()
+    if not found:
+        later[name] = time.monotonic() + RETRY
+    return found
+
+
 def fans_web():
     """Libre Hardware Monitor, Options > Remote web server > Run."""
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -165,7 +179,7 @@ def nvidia():
 
 
 def read():
-    cpu, gpu, others = choose(fans_web() or fans_wmi())
+    cpu, gpu, others = choose(fans_web() or seldom("wmi", fans_wmi) or [])
     if others:
         save_choices(others)
     watch(others, cpu)
@@ -175,7 +189,7 @@ def read():
     if gpu:
         found["gpu"] = (gpu[2], "rpm", gpu[1])
     else:
-        percent = nvidia()
+        percent = seldom("nvidia", nvidia)
         if percent:
             found["gpu"] = (percent[0], "%", percent[1])
     return found
